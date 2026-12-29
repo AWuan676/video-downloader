@@ -1,8 +1,11 @@
 import re
 import shutil
+import socket
 import tempfile
+import threading
 import time
 import uuid
+import webbrowser
 from pathlib import Path
 
 from flask import Flask, jsonify, render_template, request, send_file
@@ -73,4 +76,11 @@ def get_file(job):
 
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5000, threaded=True)
+    home = "http://127.0.0.1:5000"
+    with socket.socket() as s:
+        running = s.connect_ex(("127.0.0.1", 5000)) == 0
+    if running:  # đã mở sẵn rồi thì chỉ mở lại trang
+        webbrowser.open(home)
+    else:
+        threading.Timer(1, webbrowser.open, [home]).start()
+        app.run(host="127.0.0.1", port=5000, threaded=True)
